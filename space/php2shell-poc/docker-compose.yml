@@ -1,0 +1,59 @@
+name: php2shell-poc
+
+services:
+  vulnerable:
+    image: php:8.2.34-apache
+    ports:
+      - "127.0.0.1:18082:80"
+    volumes:
+      - type: bind
+        source: ./lab/app
+        target: /var/www/html
+        read_only: true
+    tmpfs:
+      - /tmp
+      - /var/run/apache2
+      - /var/lock/apache2
+      - /var/lib/php/sessions
+    networks:
+      - lab
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - NET_RAW
+      - SYS_ADMIN
+      - SYS_PTRACE
+    mem_limit: 512m
+    pids_limit: 128
+    restart: "no"
+
+  patched:
+    image: php:8.2.35-apache
+    ports:
+      - "127.0.0.1:18083:80"
+    volumes:
+      - type: bind
+        source: ./lab/app
+        target: /var/www/html
+        read_only: true
+    tmpfs:
+      - /tmp
+      - /var/run/apache2
+      - /var/lock/apache2
+      - /var/lib/php/sessions
+    networks:
+      - lab
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - NET_RAW
+      - SYS_ADMIN
+      - SYS_PTRACE
+    mem_limit: 512m
+    pids_limit: 128
+    restart: "no"
+
+networks:
+  lab:
+    driver: bridge
+    enable_ipv6: false
