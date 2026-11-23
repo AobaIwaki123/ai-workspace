@@ -24,6 +24,7 @@
 ## 調査メモ一覧
 
 - [01_usage_and_rate_limits.md](file:///Users/aobaiwaki/ai-workspace/space/codex/note/01_usage_and_rate_limits.md): Codex CLI 利用状況確認コマンド (/usage vs /status) とレートリミット構造仕様
+- [02_codex_startup_aws_mcp_1password.md](file:///Users/aobaiwaki/ai-workspace/space/codex/note/02_codex_startup_aws_mcp_1password.md): Codex 起動時に AWS MCP 経由で 1Password CLI が呼び出される経路と一時停止方法
 
 ---
 

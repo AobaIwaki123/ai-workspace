@@ -15,6 +15,7 @@
 ## 調査成果物 (Notes)
 
 - [01_recent_trends_ai_security_leaks.md](file:///Users/aobaiwaki/ai-workspace/space/security-ai-trends/note/01_recent_trends_ai_security_leaks.md): 最近のAI・サイバーセキュリティ・情報漏洩動向まとめ (2025-2026)
+- [02_cve_2026_111497_brotli_decoder_vulnerability.md](file:///Users/aobaiwaki/ai-workspace/space/security-ai-trends/note/02_cve_2026_111497_brotli_decoder_vulnerability.md): Brotli デコーダの境界外書き込み脆弱性（CVE-2026-111497）の構造と影響分析
 
 ---
 
