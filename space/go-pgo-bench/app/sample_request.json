@@ -1,0 +1,7 @@
+{
+  "id": "item-9999",
+  "title": "Production benchmark test item for Profile-Guided Optimization",
+  "tags": ["kubernetes", "golang", "pgo", "optimization", "microservice", "runtime"],
+  "values": [15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 200, 500, 1000],
+  "transform": "upper"
+}
