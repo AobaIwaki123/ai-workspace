@@ -27,10 +27,12 @@ secrets/
 shared/
 .gemini
 
-# Standalone Git repositories in space/
+# Standalone Git repositories
+AobaIwaki123/
 space/lumi-spec/
 space/lumitlink/
 space/lumi-resources/
 space/gomemlimit-webhook/
 space/inplace-gomemlimit/
 space/taite-board/
+space/water-led-infrastructure-proposal/
