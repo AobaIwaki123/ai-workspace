@@ -23,6 +23,7 @@
 | **Q5** | Terraform 対策 | Ephemeral Values (v1.10+) と Write-Only Arguments (`_wo`, v1.11+) の挙動・移行時の注意点・Provider 対応ギャップ | 未着手（PoC B） | 予定 |
 | **Q6** | 暗号化境界 | Backend 側暗号化（S3 SSE-KMS / HCP HYOK）とクライアントサイド暗号化（OpenTofu `encryption {}`）の脅威モデル比較 | 未着手（PoC D） | 予定 |
 | **Q7** | 影響範囲の監査 | 既存 `tfstate` から機密属性・漏洩時 Blast Radius を機械的に棚卸しする手法 | 未着手（PoC C） | 予定 |
+| **Q8** | 攻撃面・境界突破 | IP 制限回避事案（カカクコム 2026-12-10 公表）を踏まえた「IP 制限付きトークン漏洩」および「非シークレット構成情報（CIDR・ゲートウェイ・開発環境境界等）の露出による攻撃面拡大」リスク | 初版完了（PoC C に反映予定） | [02_ip_restriction_bypass_and_attack_surface.md](note/02_ip_restriction_bypass_and_attack_surface.md) |
 
 ---
 
