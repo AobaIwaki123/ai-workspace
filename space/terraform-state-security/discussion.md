@@ -25,6 +25,7 @@
 | **Q7** | 影響範囲の監査 | 既存 `tfstate` から機密属性・漏洩時 Blast Radius を機械的に棚卸しする手法 | 未着手（PoC C） | 予定 |
 | **Q8** | 攻撃面・境界突破 | IP 制限回避事案（カカクコム 2026-12-10 公表）を踏まえた「IP 制限付きトークン漏洩」および「非シークレット構成情報（CIDR・ゲートウェイ・開発環境境界等）の露出による攻撃面拡大」リスク | 初版完了（PoC C に反映予定） | [02_ip_restriction_bypass_and_attack_surface.md](note/02_ip_restriction_bypass_and_attack_surface.md) |
 | **Q9** | ゲートウェイ突破 PoC | 堅牢な内部環境に接続する脆弱なゲートウェイをローカル模倣し、`terraform.tfstate` 単体解析だけで脆弱性特定・バイパス条件抽出が可能かを検証 | 実現可能性調査完了（PoC E） | [03_gateway_bypass_poc_feasibility.md](note/03_gateway_bypass_poc_feasibility.md) |
+| **Q10** | テックブログ構成 | 非扇情・検証ベースの5章構成（問い・仮説・検証方法・結果・結論）と Mermaid / Table 整理 | 構成案作成完了 | [04_tech_blog_outline.md](note/04_tech_blog_outline.md) |
 
 ---
 
