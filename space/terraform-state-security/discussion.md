@@ -24,6 +24,7 @@
 | **Q6** | 暗号化境界 | Backend 側暗号化（S3 SSE-KMS / HCP HYOK）とクライアントサイド暗号化（OpenTofu `encryption {}`）の脅威モデル比較 | 未着手（PoC D） | 予定 |
 | **Q7** | 影響範囲の監査 | 既存 `tfstate` から機密属性・漏洩時 Blast Radius を機械的に棚卸しする手法 | 未着手（PoC C） | 予定 |
 | **Q8** | 攻撃面・境界突破 | IP 制限回避事案（カカクコム 2026-12-10 公表）を踏まえた「IP 制限付きトークン漏洩」および「非シークレット構成情報（CIDR・ゲートウェイ・開発環境境界等）の露出による攻撃面拡大」リスク | 初版完了（PoC C に反映予定） | [02_ip_restriction_bypass_and_attack_surface.md](note/02_ip_restriction_bypass_and_attack_surface.md) |
+| **Q9** | ゲートウェイ突破 PoC | 堅牢な内部環境に接続する脆弱なゲートウェイをローカル模倣し、`terraform.tfstate` 単体解析だけで脆弱性特定・バイパス条件抽出が可能かを検証 | 実現可能性調査完了（PoC E） | [03_gateway_bypass_poc_feasibility.md](note/03_gateway_bypass_poc_feasibility.md) |
 
 ---
 
@@ -47,6 +48,7 @@
 
 ## 直近のネクストアクション
 
-- [ ] ローカル環境の `terraform` / `tofu` バージョンを確認する
+- [x] ローカル環境の `terraform` / `tofu` / `docker` / `jq` の有無を確認する（`docker` 29.9.2 / `jq` あり、`terraform` / `tofu` 未導入）
+- [ ] PoC E（脆弱なゲートウェイ模倣＋State 単体解析によるバイパス実証）の実行環境（`terraform` 導入またはコンテナ実行）を決めて着手する
 - [ ] PoC A（`sensitive` / `data` ソース / `tfplan` の平文混入実証）の検証スコープと構成を確定して実行する
 - [ ] HCSEC-2026-64 の続報（復旧状況・最終報告）があれば `note/01` に追記する
