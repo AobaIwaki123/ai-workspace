@@ -256,7 +256,7 @@ def run_command(command: str) -> str:
             return f"Error: command containing '{b}' is not allowed in run_command"
     try:
         res = subprocess.run(
-            ["bash", "-lc", command],
+            ["bash", "-c", command],
             cwd=str(REPO_DIR),
             capture_output=True,
             text=True,

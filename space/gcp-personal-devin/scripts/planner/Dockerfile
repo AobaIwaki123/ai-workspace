@@ -4,7 +4,7 @@ FROM node:26-bookworm-slim AS node-stage
 FROM python:3.12-slim-bookworm
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends git ripgrep make ca-certificates \
+    && apt-get install -y --no-install-recommends git ripgrep make ca-certificates libatomic1 \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=go-stage /usr/local/go /usr/local/go
