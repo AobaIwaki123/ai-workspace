@@ -26,7 +26,8 @@
 - [note/01_architecture_and_cost_survey.md](./note/01_architecture_and_cost_survey.md): GCP 構成候補比較とコスト試算
 - [note/02_gcp_budget_limit_and_guardrails.md](./note/02_gcp_budget_limit_and_guardrails.md): GCP における予算上限・4 層防御の設計調査
 - [note/03_mvp_design_issue_planner.md](./note/03_mvp_design_issue_planner.md): GitHub Issue 駆動・実行計画策定エージェント MVP 設計書
-- [note/04_gcp_setup_worklog.md](./note/04_gcp_setup_worklog.md): GCP 専用プロジェクト作成・セットアップ作業ログ
+- [note/04_gcp_setup_worklog.md](./note/04_gcp_setup_worklog.md): GCP 専用プロジェクト作成・セットアップ・E2E 実測作業ログ
+- [note/05_milestones_and_checkpoints.md](./note/05_milestones_and_checkpoints.md): 理想状態に向けたマイルストーン・チェックポイントおよび観察期間（待ち時間）計画
 
 ---
 
