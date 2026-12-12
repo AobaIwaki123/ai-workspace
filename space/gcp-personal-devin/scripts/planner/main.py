@@ -525,12 +525,14 @@ def create_branch_commit_and_pr(
         ["git", "-C", str(REPO_DIR), "commit", "-m", commit_msg], check=True
     )
     push_res = subprocess.run(
-        ["git", "-C", str(REPO_DIR), "push", "--force-with-lease", "-u", "origin", branch],
+        ["git", "-C", str(REPO_DIR), "push", "--force", "-u", "origin", branch],
         capture_output=True,
         text=True,
     )
     if push_res.returncode != 0:
-        raise RuntimeError(f"git push failed (exit={push_res.returncode})")
+        raise RuntimeError(
+            f"git push failed (exit={push_res.returncode}): {push_res.stderr[:500]}"
+        )
 
     pr_title = f"feat: #{issue_num} {issue.get('title', '').strip()}"
     pr_body = f"Closes #{issue_num}\n\n{summary_md}{footer_md}"
