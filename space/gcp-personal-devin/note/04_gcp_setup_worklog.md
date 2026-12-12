@@ -162,10 +162,22 @@ gcloud billing budgets create \
 - 次回改善用の実測知見（振り返りログ）:
   - `run_command` で `bash -lc` を使用したためログインシェル初期化時に `PATH` が上書きされ `/usr/local/go/bin` が見えず、エージェントがコンテナ内の `go` を見つけられなかった（次回 `bash -c` または `/etc/profile.d/go.sh` 配置で解決可能）。
 
+### 11. `taite-board` 側の計画 Issue 起票・Auto Merge 設定・自動起動ワークフロー PR 作成
+
+- ロードマップ計画 Issue 起票: `AobaIwaki123/taite-board#281`
+- `AobaIwaki123/taite-board` のリポジトリ設定を CLI で完了:
+  - `allow_auto_merge: true` 有効化
+  - `main` ブランチ保護に必須チェック `Go Race Tests & Unified Verification` を設定
+  - ラベル作成: `agent:plan`, `agent:implement`
+  - リポジトリ変数登録: `GCP_WIF_PROVIDER`, `GCP_TRIGGER_SA`
+- 自動起動＆Auto Merge 有効化ワークフロー（`.github/workflows/agent-dev.yml`）の PR 作成: `AobaIwaki123/taite-board#282`
+  - `main.py` には Auto Merge 用の GraphQL コードを入れず、GitHub Actions 側で `gh pr merge --auto --squash --delete-branch` を 1 行実行する最小構成を採用。
+  - Cloud Run Jobs の起動は `gcloud` CLI を使わず WIF アクセストークン＋Cloud Run Jobs v2 REST API（`overrides.containerOverrides[].env`）で実行。
+
 ---
 
-## 残タスク（リリースまでの PoC 検証）
+## 残タスク（M0 / M1 完了に向けた最終確認）
 
-- [ ] `AobaIwaki123/taite-board#280` の差分レビュー・CI Green 確認およびマージ（マージにより既存 `deploy.yml` 〜 Argo CD 経由で本番リリース完了）
-- [ ] 数件の運用事例が溜まったら Cloud Logging の構造化 JSON を集計し、プロンプト・ツール（`bash -c` 修正等）を改善する
-- [ ] （後回し）自動起動ワークフロー / 運用監査エージェント（`MODE=audit`） / GCP 内部キュー化の検討
+- [ ] `AobaIwaki123/taite-board` に Fine-grained PAT（`Contents: Read & Write`, `Pull Requests: Read & Write`, `Issues: Read & Write`）を `AGENT_GITHUB_TOKEN` シークレットとして登録（CI・`deploy.yml` の自動連鎖に必要）
+- [ ] `AobaIwaki123/taite-board#280`（生誕広告 PR）および `#282`（自動起動ワークフロー PR）のレビュー・マージ
+- [ ] `AobaIwaki123/ai-workspace#59` のレビュー・マージ
