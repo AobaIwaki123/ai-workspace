@@ -109,10 +109,26 @@ gcloud billing budgets create \
 - `personal-devin-vertexai-cap-1200jpy`: **Vertex AI** 月間 **1,200 JPY** 上限（`spendCap.outputState: CONFIGURED`）
 - `personal-devin-cloudrun-cap-300jpy`: **Cloud Run** 月間 **300 JPY** 上限（`spendCap.outputState: CONFIGURED`）
 
+### 7. `AobaIwaki123/taite-board` 向け受け皿構築（Artifact Registry / 最小権限 SA / WIF）
+
+対象リポジトリを `AobaIwaki123/taite-board`（Ribbon Clock）に確定し、GCP 側の受け皿リソースをすべて CLI で作成した。
+
+1. **Artifact Registry リポジトリ（`asia-northeast1`）**
+   - リポジトリ名: `agent-planner`（Docker 形式）
+   - 自動クリーンアップポリシー: 最新 2 世代のみ保持（`keepCount: 2`、それ以外は自動削除）を設定し、無料枠 500MB 以内に収容。
+2. **最小権限サービスアカウント（責務分離）**
+   - `github-actions-trigger@aoba-personal-devin-202612.iam.gserviceaccount.com`: `roles/run.developer`（GitHub Actions から Cloud Run Jobs を起動する専用）
+   - `planner-job-runner@aoba-personal-devin-202612.iam.gserviceaccount.com`: `roles/aiplatform.user` + `roles/secretmanager.secretAccessor`（Cloud Run Jobs 実行時の推論・シークレット参照専用）
+3. **Workload Identity Federation (WIF)**
+   - Pool: `github-actions-pool`（`global`）
+   - OIDC Provider: `github-oidc-provider`（`https://token.actions.githubusercontent.com`）
+   - 制限条件: `assertion.repository == 'AobaIwaki123/taite-board'` のみ許可
+   - `github-actions-trigger` SA へ `roles/iam.workloadIdentityUser` を `AobaIwaki123/taite-board` の `principalSet` 限定でバインド完了。
+
 ---
 
-## 残タスク（基盤構築・最小実装）
+## 残タスク（プランナー最小実装と E2E テスト）
 
-- [ ] Workload Identity Federation (WIF) プール・プロバイダの作成（対象 GitHub リポジトリ連携）
-- [ ] Artifact Registry リポジトリ・Secret Manager シークレットの作成
-- [ ] プランナーエージェント最小実装のコンテナ化と Cloud Run Jobs デプロイ
+- [ ] プランナーエージェント最小実装（Python + Google Gen AI SDK + Dockerfile）の作成と Cloud Run Jobs へのビルド・デプロイ
+- [ ] `AobaIwaki123/taite-board` 側への GitHub Actions ワークフロー（`agent:plan` ラベル起動）の PR 作成
+- [ ] テスト Issue での E2E 動作確認と 1 タスクあたりの実トークン・実コスト計測
