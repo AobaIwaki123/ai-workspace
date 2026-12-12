@@ -125,10 +125,25 @@ gcloud billing budgets create \
    - 制限条件: `assertion.repository == 'AobaIwaki123/taite-board'` のみ許可
    - `github-actions-trigger` SA へ `roles/iam.workloadIdentityUser` を `AobaIwaki123/taite-board` の `principalSet` 限定でバインド完了。
 
+### 8. プランナー最小実装のビルド・デプロイと E2E 初回検証 (`taite-board` Issue #279)
+
+1. **最小実装の配置**:
+   - `space/gcp-personal-devin/scripts/planner/` に `main.py`, `Dockerfile`, `requirements.txt`, `README.md`, `github-workflow-agent-plan.yml` を作成（外部依存は `google-genai` のみ、読み取り専用ツール 3 種 + 最大ターン数 15 + 1 タスク上限 $0.30 のガードレール付き）。
+2. **コンテナビルド（Cloud Build）と Cloud Run Jobs デプロイ**:
+   - `cloudbuild.googleapis.com` を有効化し、`gcloud builds submit` で `asia-northeast1-docker.pkg.dev/aoba-personal-devin-202612/agent-planner/planner:latest` をビルド・Push（所要 1 分 7 秒）。
+   - Cloud Run Job `taite-planner` をデプロイ（`1 vCPU`, `2 GiB`, `--task-timeout=15m`, `--max-retries=0`, SA: `planner-job-runner`）。
+3. **E2E 検証で得られた実戦知見（2 点）**:
+   - `gcloud` v549 で `gcloud run jobs execute --update-env-vars=...` を指定すると `Unknown name "priorityTier" at 'overrides'` で失敗するため、`gcloud run jobs update --update-env-vars=...` 後に `execute` する方式で回避。
+   - Vertex AI 上の `gemini-2.5-flash` は 2026-10-20 にリタイア済みのため、`GCP_LOCATION=global` / `GEMINI_MODEL=gemini-3.5-flash` へ切り替えて正常動作を確認。
+4. **初回 E2E 実行結果（`AobaIwaki123/taite-board#279`）**:
+   - Execution ID: `taite-planner-2j72j`（所要 54 秒、ステータス: 成功）
+   - 実績メトリクス: `gemini-3.5-flash` (`global`) / `15 / 15` ターン（`max_turns_reached` ガードレール作動）/ 入力 `286,177` トークン / 出力 `2,066` トークン
+   - **概算実コスト**: **`$0.0910`（約 `13.65 JPY` / 1 タスク）** — 月間 1,500 JPY（≒ $10）上限で約 100 回以上実行可能なコスト感を確認。
+   - テスト実行用に一時登録した Secret Manager シークレット（`github-token-temp`）は、実行完了後に Cloud Run Job から紐づけ解除し完全削除済み。
+
 ---
 
-## 残タスク（プランナー最小実装と E2E テスト）
+## 残タスク（設計見直しと自動化連携）
 
-- [ ] プランナーエージェント最小実装（Python + Google Gen AI SDK + Dockerfile）の作成と Cloud Run Jobs へのビルド・デプロイ
-- [ ] `AobaIwaki123/taite-board` 側への GitHub Actions ワークフロー（`agent:plan` ラベル起動）の PR 作成
-- [ ] テスト Issue での E2E 動作確認と 1 タスクあたりの実トークン・実コスト計測
+- [ ] 雑なユーザー FB を受け取った際の「あるべき姿（Issue 本文の構造化方針・プロンプト/ツール改善）」の検討・決定
+- [ ] `AobaIwaki123/taite-board` 側への GitHub Actions ワークフロー（`agent:plan` ラベル起動）PR 作成
