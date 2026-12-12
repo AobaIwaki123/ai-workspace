@@ -93,14 +93,26 @@ gcloud billing budgets create \
 実行結果:
 - 予算リソース `<BUDGET_ID>` の作成完了（月次 1,500 JPY、50% / 80% / 100% 通知）。
 
+### 6. Spend Cap Budgets（自動一時停止）の REST API 経由設定（手動操作ゼロ）
+
+`gcloud` CLI には専用フラグがないが、**Cloud Billing Budget REST API (`billingbudgets.googleapis.com/v1`)** の `spendCap` オブジェクト（`inputState: "CONFIGURED"`）を利用することで、Console での手動操作なしに Spend Cap を作成できた。
+
+設定時の必須制約（実API検証で確認済み）:
+- `budgetFilter.projects`: 単一プロジェクト（`projects/<PROJECT_NUMBER>`）
+- `budgetFilter.services`: 単一サービス（Vertex AI: `services/C7E2-9256-1C43`、Cloud Run: `services/152E-C115-5142`）
+- `budgetFilter.creditTypesTreatment`: `EXCLUDE_ALL_CREDITS`
+- `budgetFilter.calendarPeriod`: `MONTH`
+- `thresholdRules`: `0.5`, `0.8`, `1.0`（`CURRENT_SPEND`）の 3 件が必須
+- `notificationsRule.enableProjectLevelRecipients`: `true` が必須（未指定だと HTTP 400 `Spend Caps must have project level notifications enabled` となる）
+
+作成結果:
+- `personal-devin-vertexai-cap-1200jpy`: **Vertex AI** 月間 **1,200 JPY** 上限（`spendCap.outputState: CONFIGURED`）
+- `personal-devin-cloudrun-cap-300jpy`: **Cloud Run** 月間 **300 JPY** 上限（`spendCap.outputState: CONFIGURED`）
+
 ---
 
-## 残タスク（コンソール UI での Spend Cap 有効化と基盤構築）
+## 残タスク（基盤構築・最小実装）
 
-- [ ] **Google Cloud Console での Spend Cap Budgets（自動一時停止）有効化**
-  - 現在の `gcloud` CLI (v549) では Spend Cap 強制停止フラグが未提供のため、Cloud Console の「お支払い > 予算とアラート」から以下の 2 本の Spend Cap を追加する（設定自体は無料）。
-    1. プロジェクト `aoba-personal-devin-202612` × **Vertex AI**（月間 **1,200 JPY** 上限で自動一時停止）
-    2. プロジェクト `aoba-personal-devin-202612` × **Cloud Run**（月間 **300 JPY** 上限で自動一時停止）
 - [ ] Workload Identity Federation (WIF) プール・プロバイダの作成（対象 GitHub リポジトリ連携）
 - [ ] Artifact Registry リポジトリ・Secret Manager シークレットの作成
 - [ ] プランナーエージェント最小実装のコンテナ化と Cloud Run Jobs デプロイ

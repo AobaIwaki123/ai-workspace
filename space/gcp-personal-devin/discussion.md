@@ -52,5 +52,5 @@
 - [x] 専用 GCP プロジェクト（`aoba-personal-devin-202612`）の作成
 - [x] 請求先アカウントのリンク（通貨 `JPY` 確認）と必要 6 API の有効化
 - [x] プロジェクト全体の月間予算アラート（1,500 JPY / クレジット適用前定価ベース / 50%・80%・100% 通知）の作成
-- [ ] Cloud Console UI から **Spend Cap Budgets（自動一時停止）** を設定（Vertex AI: 1,200 JPY / Cloud Run: 300 JPY）
+- [x] Cloud Billing Budget REST API 経由で **Spend Cap Budgets（自動一時停止）** を設定完了（Vertex AI: 1,200 JPY / Cloud Run: 300 JPY）
 - [ ] WIF・Artifact Registry・Secret Manager のセットアップとプランナー最小実装のデプロイ
