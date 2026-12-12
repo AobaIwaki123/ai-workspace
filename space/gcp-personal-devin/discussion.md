@@ -38,7 +38,7 @@
 | **Step 2** | **要件確定・ADR・MVP 設計** | 月 $10 制限、Issue 駆動プランナー、GCP 完結構成を ADR と設計書に確定 | 完了 |
 | **Step 3** | **専用 GCP プロジェクトと安全装置の構築** | 専用プロジェクト作成、請求リンク、1,500 JPY Spend Cap、Artifact Registry、SA、WIF 構築完了 | 完了 |
 | **Step 4** | **最小プロトタイプ (PoC) の稼働と実測** | Cloud Run Jobs (`taite-planner`) をデプロイし、`taite-board#279` で E2E 動作と実コスト（約 13.65 JPY / 回）を実測完了 | 完了 |
-| **Step 5** | **あるべき姿の見直しとワークフロー常設化** | 雑な FB と Issue 品質の両立方針を検討し、プロンプト改善・`taite-board` 側 GitHub Actions 連携を整備 | 進行中 |
+| **Step 5** | **リリースまでの PoC（実装・検証・PR 自動作成）** | 1 イメージ × `MODE=plan/implement` 構成へ拡張し、`taite-implementer` をデプロイ完了。Issue #279 の詳細確定後に実装 PR → リリースを検証 | 進行中 |
 
 ---
 

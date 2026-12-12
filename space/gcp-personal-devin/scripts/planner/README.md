@@ -1,20 +1,19 @@
-# Personal Devin Planner (Cloud Run Jobs + Vertex AI)
+# Personal Devin Agent (Cloud Run Jobs + Vertex AI)
 
-GitHub Issue に記載されたフィードバックや要望をもとに、対象リポジトリのコードベースを読み取り専用で調査し、実装前の実行計画を Issue コメントとして投稿する軽量エージェント。
+1 つのコンテナイメージで `MODE=plan`（計画策定・読み取り専用）と `MODE=implement`（コード編集・検証・PR 自動作成）を切り替えて実行する軽量エージェント。
 
 ## 構成
 
-- `main.py`: GitHub API 連携、shallow clone、読み取り専用ツール（`list_files`, `search_text`, `read_file`）、Vertex AI（Google Gen AI SDK）推論ループ、トークン/コスト上限ガードレール
-- `Dockerfile`: `python:3.12-slim` + `git` + `ripgrep`
-- `requirements.txt`: `google-genai` のみ（外部依存極小化）
-- `github-workflow-agent-plan.yml`: 対象リポジトリ側へ配置する GitHub Actions ワークフロー定義（WIF キーレス認証）
+- `main.py`: GitHub API 連携、shallow clone、ツール実行ループ、トークン/コスト上限ガードレール、振り返り用構造化 JSON ログ出力（`{"event": "agent_run", ...}`）
+- `Dockerfile`: `python:3.12-slim-bookworm` + `go 1.27.3` + `node 26` + `git` + `ripgrep` + `make`
+- `requirements.txt`: `google-genai` のみ
 
-## ガードレール（$10 制限向け）
+## モード別の挙動
 
-- `MAX_TURNS`（デフォルト `15`）: 最大推論ターン数
-- `MAX_BUDGET_USD`（デフォルト `0.30`）: 1 タスクあたりの概算コスト上限（到達時に調査を打ち切って計画を出力）
-- Cloud Run Jobs: `--task-timeout=15m` / `--max-retries=0`
-- すべての実行コメント末尾にモデル名・ターン数・入力/出力トークン数・概算コスト（USD / JPY）・Execution ID を明示
+| モード | 有効ツール | 主な処理 | デフォルト上限 |
+| :--- | :--- | :--- | :--- |
+| `MODE=plan` | `list_files`, `search_text`, `read_file` | コードベース調査・実行計画を Issue コメント投稿 | 15 ターン / $0.30 |
+| `MODE=implement` | 上記 + `write_file`, `edit_file`, `run_command` | 計画に基づく編集・`make verify` 実行・ブランチ Push・PR 自動作成 | 20 ターン / $0.50 |
 
 ## ビルド・デプロイコマンド
 
@@ -24,14 +23,21 @@ gcloud builds submit . \
   --region=asia-northeast1 \
   --tag=asia-northeast1-docker.pkg.dev/aoba-personal-devin-202612/agent-planner/planner:latest
 
+# Plan Job
 gcloud run jobs deploy taite-planner \
   --project=aoba-personal-devin-202612 \
   --region=asia-northeast1 \
   --image=asia-northeast1-docker.pkg.dev/aoba-personal-devin-202612/agent-planner/planner:latest \
   --service-account=planner-job-runner@aoba-personal-devin-202612.iam.gserviceaccount.com \
-  --cpu=1 \
-  --memory=2Gi \
-  --task-timeout=15m \
-  --max-retries=0 \
-  --set-env-vars="GCP_PROJECT_ID=aoba-personal-devin-202612,GCP_LOCATION=us-central1,GEMINI_MODEL=gemini-2.5-flash,MAX_TURNS=15,MAX_BUDGET_USD=0.30"
+  --cpu=1 --memory=2Gi --task-timeout=15m --max-retries=0 \
+  --set-env-vars="MODE=plan,GCP_PROJECT_ID=aoba-personal-devin-202612,GCP_LOCATION=global,GEMINI_MODEL=gemini-3.5-flash,MAX_TURNS=15,MAX_BUDGET_USD=0.30"
+
+# Implement Job
+gcloud run jobs deploy taite-implementer \
+  --project=aoba-personal-devin-202612 \
+  --region=asia-northeast1 \
+  --image=asia-northeast1-docker.pkg.dev/aoba-personal-devin-202612/agent-planner/planner:latest \
+  --service-account=planner-job-runner@aoba-personal-devin-202612.iam.gserviceaccount.com \
+  --cpu=2 --memory=4Gi --task-timeout=15m --max-retries=0 \
+  --set-env-vars="MODE=implement,GCP_PROJECT_ID=aoba-personal-devin-202612,GCP_LOCATION=global,GEMINI_MODEL=gemini-3.5-flash,MAX_TURNS=20,MAX_BUDGET_USD=0.50"
 ```

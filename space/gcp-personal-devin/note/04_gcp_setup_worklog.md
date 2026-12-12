@@ -141,9 +141,18 @@ gcloud billing budgets create \
    - **概算実コスト**: **`$0.0910`（約 `13.65 JPY` / 1 タスク）** — 月間 1,500 JPY（≒ $10）上限で約 100 回以上実行可能なコスト感を確認。
    - テスト実行用に一時登録した Secret Manager シークレット（`github-token-temp`）は、実行完了後に Cloud Run Job から紐づけ解除し完全削除済み。
 
+### 9. 統合コンテナ（1 イメージ × `MODE=plan/implement`）の構築と `taite-implementer` デプロイ
+
+- コンテナを 2 種類に分けず、**1 イメージ（`python:3.12-slim-bookworm` + `go 1.27.3` + `node 26` + `git` + `ripgrep` + `make`）** に統一し、環境変数 `MODE` で `plan`（読み取り専用）と `implement`（編集・`make verify` 実行・ブランチ Push・PR 自動作成）を切り替える構成へ拡張した。
+- 振り返り用の構造化 JSON ログ（`{"event": "agent_run", ...}`）を終了時に標準出力（Cloud Logging）へ 1 行出力する仕組みを追加した。
+- Cloud Build で統合イメージをビルド（所要 1 分 56 秒）し、以下 2 つの Cloud Run Jobs をデプロイ完了。
+  - `taite-planner`: `MODE=plan`, `1 vCPU / 2 GiB`, `MAX_TURNS=15`, `MAX_BUDGET_USD=0.30`
+  - `taite-implementer`: `MODE=implement`, `2 vCPU / 4 GiB`, `MAX_TURNS=20`, `MAX_BUDGET_USD=0.50`
+
 ---
 
-## 残タスク（設計見直しと自動化連携）
+## 残タスク（リリースまでの PoC 検証）
 
-- [ ] 雑なユーザー FB を受け取った際の「あるべき姿（Issue 本文の構造化方針・プロンプト/ツール改善）」の検討・決定
-- [ ] `AobaIwaki123/taite-board` 側への GitHub Actions ワークフロー（`agent:plan` ラベル起動）PR 作成
+- [ ] `AobaIwaki123/taite-board#279` へ生誕予定の詳細（X 投稿内容・画像 URL 等）を補足し、`taite-implementer` で実装〜`make verify`〜PR 自動作成〜リリースまで E2E 検証する
+- [ ] 数件の運用事例が溜まったら Cloud Logging の構造化 JSON を集計し、プロンプト・ツールを改善する
+- [ ] （後回し）`AobaIwaki123/taite-board` 側への GitHub Actions 自動起動ワークフロー追加
