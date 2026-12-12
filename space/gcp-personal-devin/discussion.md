@@ -28,6 +28,7 @@
 - [note/03_mvp_design_issue_planner.md](./note/03_mvp_design_issue_planner.md): GitHub Issue 駆動・実行計画策定エージェント MVP 設計書
 - [note/04_gcp_setup_worklog.md](./note/04_gcp_setup_worklog.md): GCP 専用プロジェクト作成・セットアップ・E2E 実測作業ログ
 - [note/05_milestones_and_checkpoints.md](./note/05_milestones_and_checkpoints.md): 理想状態に向けたマイルストーン・チェックポイントおよび観察期間（待ち時間）計画
+- [note/06_taite_board_gcp_consolidation_study.md](./note/06_taite_board_gcp_consolidation_study.md): M2 検討レポート（`taite-board` 現行 k8s 棚卸し・GCP 移行先マッピング・月額コスト試算）
 
 ---
 
