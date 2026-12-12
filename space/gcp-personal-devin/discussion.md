@@ -50,6 +50,7 @@
 ## 直近のネクストアクション
 
 - [x] 専用 GCP プロジェクト（`aoba-personal-devin-202612`）の作成
-- [ ] **GCP クレジットが入っている請求先アカウントの特定**（`請求先アカウント` / `請求先アカウント 2` / `Firebase Payment` の 3 候補から選択）
-- [ ] 選定した請求先アカウントのリンクと、月 $10 制限（Spend Cap Budgets: Vertex AI $8 / Cloud Run $2 + 全体 Budget Alert $10）の設定
+- [x] 請求先アカウントのリンク（通貨 `JPY` 確認）と必要 6 API の有効化
+- [x] プロジェクト全体の月間予算アラート（1,500 JPY / クレジット適用前定価ベース / 50%・80%・100% 通知）の作成
+- [ ] Cloud Console UI から **Spend Cap Budgets（自動一時停止）** を設定（Vertex AI: 1,200 JPY / Cloud Run: 300 JPY）
 - [ ] WIF・Artifact Registry・Secret Manager のセットアップとプランナー最小実装のデプロイ
