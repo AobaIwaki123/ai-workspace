@@ -149,10 +149,23 @@ gcloud billing budgets create \
   - `taite-planner`: `MODE=plan`, `1 vCPU / 2 GiB`, `MAX_TURNS=15`, `MAX_BUDGET_USD=0.30`
   - `taite-implementer`: `MODE=implement`, `2 vCPU / 4 GiB`, `MAX_TURNS=20`, `MAX_BUDGET_USD=0.50`
 
+### 10. `fetch_x_post` ツール追加と `taite-implementer` E2E 実装 PR 自動作成 (`taite-board#280`)
+
+- X ポストの本文・展開済み URL・添付画像 URL を `api.fxtwitter.com` 経由で自動取得する `fetch_x_post` ツールを `main.py` へ追加し、コンテナ再ビルドおよび `taite-planner` / `taite-implementer` 更新を実施。
+- 人間からの追加情報コピペなしで `taite-implementer` を `AobaIwaki123/taite-board#279` に対して実行し、以下を一気通貫で自動完了した。
+  - Execution ID: `taite-implementer-rzz4x`（所要 `65.03s`、ステータス: 成功）
+  - 自動取得・実装内容: 「月乃ねる 生誕祭クラウドファンディング」の本文・CAMPFIRE URL・画像 URL・締切日 (`2027-01-01`) を X から自力取得し、規約準拠（絵文字除去）で `schedule.json` 等を更新・同期
+  - 自動作成 PR: `AobaIwaki123/taite-board#280`
+  - 実績メトリクス: `gemini-3.5-flash` (`global`) / `20 / 20` ターン / 入力 `413,452` / 出力 `1,970` / **概算コスト `$0.1290`（約 `19.34 JPY`）**
+  - 計画（約 13.65 JPY）＋実装（約 19.34 JPY）＝ **1 タスク合計約 33 JPY** で Issue から実装 PR 作成まで完結することを確認。
+  - 一時シークレット（`github-token-temp`）は実行完了後に Cloud Run Job から紐づけ解除し完全削除済み。
+- 次回改善用の実測知見（振り返りログ）:
+  - `run_command` で `bash -lc` を使用したためログインシェル初期化時に `PATH` が上書きされ `/usr/local/go/bin` が見えず、エージェントがコンテナ内の `go` を見つけられなかった（次回 `bash -c` または `/etc/profile.d/go.sh` 配置で解決可能）。
+
 ---
 
 ## 残タスク（リリースまでの PoC 検証）
 
-- [ ] `AobaIwaki123/taite-board#279` へ生誕予定の詳細（X 投稿内容・画像 URL 等）を補足し、`taite-implementer` で実装〜`make verify`〜PR 自動作成〜リリースまで E2E 検証する
-- [ ] 数件の運用事例が溜まったら Cloud Logging の構造化 JSON を集計し、プロンプト・ツールを改善する
-- [ ] （後回し）`AobaIwaki123/taite-board` 側への GitHub Actions 自動起動ワークフロー追加
+- [ ] `AobaIwaki123/taite-board#280` の差分レビュー・CI Green 確認およびマージ（マージにより既存 `deploy.yml` 〜 Argo CD 経由で本番リリース完了）
+- [ ] 数件の運用事例が溜まったら Cloud Logging の構造化 JSON を集計し、プロンプト・ツール（`bash -c` 修正等）を改善する
+- [ ] （後回し）自動起動ワークフロー / 運用監査エージェント（`MODE=audit`） / GCP 内部キュー化の検討

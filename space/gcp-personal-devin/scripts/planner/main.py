@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -168,6 +169,47 @@ def read_file(path: str, start_line: int = 1, end_line: int = 200) -> str:
     return f"File: {path} (total lines: {len(all_lines)})\n{joined}"
 
 
+def fetch_x_post(url: str) -> str:
+    """Fetch public X (Twitter) post text, expanded URLs, and image URLs via api.fxtwitter.com."""
+    m = re.search(
+        r"https?://(?:www\.)?(?:x\.com|twitter\.com)/([A-Za-z0-9_]+)/status/(\d+)",
+        url.strip(),
+    )
+    if not m:
+        return "Error: URL must be an X/Twitter status URL (https://x.com/<user>/status/<id>)"
+    user, status_id = m.group(1), m.group(2)
+    api_url = f"https://api.fxtwitter.com/{user}/status/{status_id}"
+    req = urllib.request.Request(
+        api_url,
+        headers={"User-Agent": "gcp-personal-devin-agent/1.0"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except Exception as exc:
+        return f"Error fetching X post: {exc}"
+    tweet = data.get("tweet") or {}
+    photos = (tweet.get("media") or {}).get("photos") or []
+    facets = (tweet.get("raw_text") or {}).get("facets") or []
+    expanded_urls = [
+        f.get("replacement")
+        for f in facets
+        if f.get("type") == "url" and f.get("replacement")
+    ]
+    result = {
+        "url": tweet.get("url") or f"https://x.com/{user}/status/{status_id}",
+        "author": {
+            "name": (tweet.get("author") or {}).get("name"),
+            "screen_name": (tweet.get("author") or {}).get("screen_name"),
+        },
+        "created_at": tweet.get("created_at"),
+        "text": tweet.get("text"),
+        "expanded_urls": expanded_urls,
+        "image_urls": [p.get("url") for p in photos if p.get("url")],
+    }
+    return json.dumps(result, ensure_ascii=False, indent=2)
+
+
 # --- Write & command tools (implement mode only) ---
 
 
@@ -228,13 +270,22 @@ def run_command(command: str) -> str:
     return f"exit_code={res.returncode}\n{combined}"
 
 
-READ_TOOLS = [list_files, search_text, read_file]
-IMPLEMENT_TOOLS = [list_files, search_text, read_file, write_file, edit_file, run_command]
+READ_TOOLS = [list_files, search_text, read_file, fetch_x_post]
+IMPLEMENT_TOOLS = [
+    list_files,
+    search_text,
+    read_file,
+    fetch_x_post,
+    write_file,
+    edit_file,
+    run_command,
+]
 
 TOOL_MAP = {
     "list_files": list_files,
     "search_text": search_text,
     "read_file": read_file,
+    "fetch_x_post": fetch_x_post,
     "write_file": write_file,
     "edit_file": edit_file,
     "run_command": run_command,
@@ -252,19 +303,20 @@ def build_system_instruction(mode: str) -> str:
         return (
             "あなたは対象リポジトリの Issue と計画コメントをもとに、コード変更・検証を行うソフトウェアエンジニアです。\n"
             "ルール:\n"
-            "1. まず Issue 本文と既存コメント（実行計画および人間からの補足情報）をすべて確認すること。\n"
-            "2. 実装に必要な確定情報（例: 告知内容・日時・URL・文言等）が不足している場合は、推測でダミー値を入れず、ファイル変更を行わずに不足情報を明記して終了すること。\n"
-            "3. 変更を行った場合は、必ずリポジトリの規約（AGENTS.md 等）に従い、run_command で検証（例: make sync, npm --prefix apps/web ci, make verify 等）を実行して成功を確認すること。\n"
-            "4. git commit / git push / PR 作成は外側のプログラムが自動実行するため、run_command では実行しないこと。\n"
-            "5. 絵文字は一切使用しないこと。\n"
-            "6. 最終回答は日本語の Markdown で「変更内容」「検証結果」「注意点（ある場合）」を簡潔に記載すること。\n"
+            "1. まず Issue 本文と既存コメント（実行計画および補足情報）をすべて確認すること。\n"
+            "2. Issue やコメントに X (Twitter) の URL が含まれる場合は、必ず fetch_x_post ツールで投稿本文・展開済み URL・添付画像 URL を自力で取得すること。\n"
+            "3. ツールで取得できない確定情報がどうしても不足している場合のみ、推測でダミー値を入れずファイル変更を行わずに不足情報を明記して終了すること。\n"
+            "4. 変更を行った場合は、必ずリポジトリの規約（AGENTS.md 等）に従い、run_command で検証（例: make sync, npm --prefix apps/web ci, make verify 等）を実行して成功を確認すること。\n"
+            "5. git commit / git push / PR 作成は外側のプログラムが自動実行するため、run_command では実行しないこと。\n"
+            "6. 絵文字は一切使用しないこと（取得した X 投稿の絵文字もコード・JSON の表示テキストに入れる際は規約に合わせて除去すること）。\n"
+            "7. 最終回答は日本語の Markdown で「変更内容」「検証結果」「注意点（ある場合）」を簡潔に記載すること。\n"
         )
     return (
         "あなたは対象リポジトリのコードベースを読み取り専用で調査し、後続の実装ジョブへの引き継ぎ仕様書となる実行計画を策定するソフトウェアエンジニアです。\n"
         "ルール:\n"
-        "1. 必ずツール (list_files, search_text, read_file) を使ってリポジトリの実際の構成・既存実装・規約 (AGENTS.md 等) を確認すること。\n"
+        "1. 必ずツール (list_files, search_text, read_file, fetch_x_post) を使ってリポジトリの実際の構成・既存実装・規約 (AGENTS.md 等) および X 投稿の内容を確認すること。\n"
         "2. 推測でファイルパスやコード内容を書かず、実際に読んだ事実に基づいて具体的なファイルパス・対象データ構造・検証コマンドを明記すること。\n"
-        "3. 外部URL (X/Twitter 等) の中身を直接取得できない場合は、その旨と人間が確認すべき具体的な項目を明確に列挙すること。\n"
+        "3. Issue に X (Twitter) の URL が含まれる場合は、必ず fetch_x_post で本文・展開済み URL・添付画像 URL を自力取得して計画に反映すること。\n"
         "4. 絵文字は一切使用しないこと。\n"
         "5. 最終回答は日本語の Markdown で、以下の4セクションを必ず含めること:\n"
         "   - ## 1. 背景・要望の整理\n"

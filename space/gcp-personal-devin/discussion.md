@@ -38,7 +38,8 @@
 | **Step 2** | **要件確定・ADR・MVP 設計** | 月 $10 制限、Issue 駆動プランナー、GCP 完結構成を ADR と設計書に確定 | 完了 |
 | **Step 3** | **専用 GCP プロジェクトと安全装置の構築** | 専用プロジェクト作成、請求リンク、1,500 JPY Spend Cap、Artifact Registry、SA、WIF 構築完了 | 完了 |
 | **Step 4** | **最小プロトタイプ (PoC) の稼働と実測** | Cloud Run Jobs (`taite-planner`) をデプロイし、`taite-board#279` で E2E 動作と実コスト（約 13.65 JPY / 回）を実測完了 | 完了 |
-| **Step 5** | **リリースまでの PoC（実装・検証・PR 自動作成）** | 1 イメージ × `MODE=plan/implement` 構成へ拡張し、`taite-implementer` をデプロイ完了。Issue #279 の詳細確定後に実装 PR → リリースを検証 | 進行中 |
+| **Step 5** | **リリースまでの PoC（実装・検証・PR 自動作成）** | 1 イメージ × `MODE=plan/implement` 構成へ拡張し、`fetch_x_post` ツールで X 告知も自力取得。Issue #279 で実装 PR → リリースを検証 | 進行中 |
+| **Step 6** | **運用監査エージェント（Ops Auditor）による自律改善ループ** | Cloud Scheduler（無料枠）から定期監査ジョブ（`MODE=audit`）を実行し、インフラ・通信ログ・データの異常を検知して改善 Issue を自動起票 → 自作 Devin へ連携 | 構想中 |
 
 ---
 
